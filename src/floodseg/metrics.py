@@ -1,10 +1,10 @@
-"""Pixel metrics (paper Eq. 2-3): IoU, Dice, precision, recall on valid pixels only."""
+# Metrics, always on valid pixels only.
 import numpy as np
 import torch
 
 
 def cm_from_batch(logits, target, valid, thr):
-    """Per-sample [TP, FP, FN, TN] counts."""
+    # per-patch confusion counts: tp, fp, fn, tn
     pred = torch.sigmoid(logits.float()) > thr
     t, v = target > 0.5, valid > 0.5
     f = lambda m: m.sum((1, 2, 3))
@@ -23,7 +23,7 @@ def cm_metrics(cm):
 
 
 def seg_scores(gt, pred, valid):
-    """Scores for full-resolution boolean masks (used in Experiment 4)."""
+    # same metrics for full-size boolean masks (used in exp04)
     g, p = gt & valid, pred & valid
     tp, fp, fn = int((g & p).sum()), int((~g & p).sum()), int((g & ~p).sum())
     return dict(IoU=tp / max(tp + fp + fn, 1), Dice=2 * tp / max(2 * tp + fp + fn, 1),

@@ -1,11 +1,6 @@
-"""Training loop shared by all models (paper Section III-E, Table III).
-
-Loss = weighted BCE (w+ = min(5, (1-p)/p)) + soft Dice, on valid pixels only.
-AdamW (lr 3e-4, wd 1e-4; pretrained encoders x0.1), ReduceLROnPlateau x0.5 after 3 epochs,
-early stopping after 10, max 40 epochs, fp16, grad clip 1.0, seed 42.
-Checkpoints (last.pt / best.pt) are saved under CFG.RUNS_DIR/<exp_tag>/<model>/ so a run
-resumes after a Colab disconnect.
-"""
+# Training loop, the same for all three models (settings are in config.py).
+# Checkpoints go to CFG.RUNS_DIR/<experiment>/<model>/. last.pt is saved every 2 epochs, so if the
+# session stops, running the cell again continues from there.
 import gc
 import json
 import os
@@ -27,6 +22,7 @@ from .models import build_model, count_params
 
 
 def seg_loss(logits, target, valid, pos_weight=None):
+    # weighted BCE + soft Dice, both over valid pixels only
     logits = logits.float()
     v = valid
     pw = None if pos_weight is None else torch.as_tensor([pos_weight], device=logits.device, dtype=torch.float32)
@@ -77,7 +73,7 @@ def tune_threshold(model, loader, grid=np.round(np.arange(0.2, 0.81, 0.05), 2)):
 
 @torch.no_grad()
 def time_inference(model, loader, n_batches=8):
-    """ms per patch after warm-up, with GPU synchronisation (Table VII)."""
+    # ms per patch; a couple of warm-up batches first, and we sync the GPU so the timing is real
     model.eval()
     batches = []
     for i, b in enumerate(loader):
@@ -98,6 +94,7 @@ def time_inference(model, loader, n_batches=8):
 
 
 def atomic_save(obj, path):
+    # write to a temp file first so a crash cannot leave a half-written checkpoint
     tmp = str(path) + ".tmp"
     torch.save(obj, tmp)
     os.replace(tmp, path)
@@ -248,7 +245,7 @@ def train_and_evaluate(exp_tag, model_name, ds, dl, banded, c_in, perm_separate=
 
 
 def run_setting(exp_tag, splits, banded, c_in, models=None, batch_size=None):
-    """Fit normalisation on the training split, then train/evaluate each model (or load its result)."""
+    # fits the normalisation on the training split, then trains each model, or loads it if it already finished
     models = models or CFG.MODELS
     exp_dir = Path(CFG.RUNS_DIR) / exp_tag
     exp_dir.mkdir(parents=True, exist_ok=True)
@@ -269,7 +266,7 @@ def run_setting(exp_tag, splits, banded, c_in, models=None, batch_size=None):
 
 
 def load_setting(exp_tag, splits, banded, models=None):
-    """Load finished results + normalisation of a setting without training."""
+    # read results that are already on Drive, no training
     models = models or CFG.MODELS
     exp_dir = Path(CFG.RUNS_DIR) / exp_tag
     return dict(splits=splits, banded=banded, norm=norm_from_json(json.load(open(exp_dir / "norm.json"))),

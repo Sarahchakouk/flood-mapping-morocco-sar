@@ -1,4 +1,4 @@
-"""Normalisation, augmentation, patch dataset and loaders (paper Section III-B)."""
+# Normalisation, augmentation and the patch dataset used for training and evaluation.
 import random
 
 import albumentations as A
@@ -10,7 +10,7 @@ from .config import CFG, DEVICE
 
 
 def fit_norm(records, n_per_scene=100000, seed=CFG.SEED):
-    """1st/99th percentile clipping + z-score, fitted on TRAINING pixels only."""
+    # clip to the 1st/99th percentile, then mean/std; fitted on training scenes only
     rng = np.random.default_rng(seed)
     samples = []
     for rec in records:
@@ -44,7 +44,7 @@ def build_augmentations():
 
 
 class PatchDataset(Dataset):
-    """224x224 windows over the cached scenes, restricted to each record's row band (roi)."""
+    # 224x224 windows over the cached scenes; each record only covers its own rows (roi)
 
     def __init__(self, records, norm, mode, augment=False):
         self.records, self.norm, self.mode, self.augment = records, norm, mode, augment
@@ -128,7 +128,7 @@ class PatchDataset(Dataset):
             x = res["image"].transpose(2, 0, 1)
             tgt, v = res["masks"]
             C = x.shape[0]
-            # small per-channel shift/scale (sigma 0.05) to mimic calibration differences
+            # small random shift and scale per channel, for calibration differences between acquisitions
             x = (x + np.random.normal(0, 0.05, (C, 1, 1))) * (1 + np.random.normal(0, 0.05, (C, 1, 1)))
             x = x * (v[None] > 0.5)
             tgt = (tgt > 0.5).astype(np.float32) * (v > 0.5)

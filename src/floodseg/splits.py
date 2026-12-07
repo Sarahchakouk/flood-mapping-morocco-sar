@@ -1,12 +1,9 @@
-"""Leakage-aware data splits (paper Section III-C).
-
-Scenes whose footprints overlap by more than 2% are grouped. The dataset collapses to one
-group per zone, so:
-  * Experiment A uses horizontal bands of every scene: top 70% train, 15% val, bottom 15% test,
-    with a 224-px gap between bands.
-  * Experiment B holds one whole zone out for testing (leave-one-zone-out); the other four
-    zones are split 80/20 into train/val bands.
-"""
+# Train/val/test splits.
+# Patches are cut from the full scenes, so a random split would put the same ground in train and test.
+# Scenes whose footprints overlap are grouped together first. In this dataset that leaves one group
+# per zone, which is too few for a scene-level split, so:
+#   experiment A: each scene is cut into horizontal bands (70% train, 15% val, 15% test, 224 px gaps)
+#   experiment B: one whole zone is the test set, the other four are split 80/20 into train/val
 import itertools
 import json
 import random
@@ -37,6 +34,7 @@ def overlap_frac(b1, b2):
 
 
 def assign_groups(recs):
+    # scenes whose footprints overlap end up in the same group (union-find)
     parent = list(range(len(recs)))
 
     def find(i):
@@ -55,7 +53,7 @@ def assign_groups(recs):
 
 
 def split_groups(recs, val_frac, test_frac, seed=CFG.SEED):
-    """Scene-level split by group; returns None when there are too few groups."""
+    # returns None when there are not enough groups to split
     rng = random.Random(seed)
     out = {"train": [], "val": [], "test": []}
     by_zone = defaultdict(lambda: defaultdict(list))
@@ -78,6 +76,7 @@ def split_groups(recs, val_frac, test_frac, seed=CFG.SEED):
 
 
 def band_split(recs, fractions=(0.70, 0.15, 0.15)):
+    # fallback split: horizontal bands of each scene (top = train, then val, then test)
     out = {"train": [], "val": [], "test": []}
     gap = CFG.PATCH_SIZE
     for r in recs:
@@ -109,7 +108,6 @@ def all_records(scene_df):
 
 
 def split_experiment_A(recs):
-    """Returns (splits, banded)."""
     s = split_groups(recs, CFG.VAL_FRAC, CFG.TEST_FRAC)
     if s is None:
         print("Too few independent groups for a scene-level split -> horizontal band split (70/15/15).")
@@ -118,7 +116,7 @@ def split_experiment_A(recs):
 
 
 def split_experiment_B(recs, hold):
-    """Leave-one-zone-out. Returns (splits, banded, worst_overlap_with_training_zones)."""
+    # also returns the largest footprint overlap between the test zone and the training zones (should be 0)
     test = [dict(r) for r in recs if r["zone"] == hold]
     rest = [r for r in recs if r["zone"] != hold]
     s = split_groups(rest, CFG.VAL_FRAC, 0.0)

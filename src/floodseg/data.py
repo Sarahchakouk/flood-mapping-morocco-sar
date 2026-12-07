@@ -1,9 +1,5 @@
-"""Data loading and preprocessing (paper Sections III-A and III-B).
-
-Pipeline: extract the Zenodo archive -> pair each Sentinel-1 image with its WaterMask ->
-technical checks -> resolve mask values -> convert to dB, flag invalid pixels, fill them
-with the band median -> cache every scene as .npy (img / lab / valid).
-"""
+# Reading the dataset: unzip it, match every Sentinel-1 image with its water mask,
+# check the files, convert to dB and save each scene as .npy so we only do this once.
 import json
 import re
 import shutil
@@ -26,9 +22,8 @@ STOP_TOKENS = {"s1", "watermask", "mask", "floodmask", "label", "labels", "flood
                "gt", "sar", "img", "image", "tif", "tiff"}
 
 
-# --------------------------------------------------------------------------- archive
 def extract_archive(zip_path=CFG.ZIP_PATH, extract_dir=CFG.EXTRACT_DIR):
-    """Extract the dataset zip once (a marker file skips re-extraction)."""
+    # the marker file lets us skip this when the zip was already extracted
     extract_dir = Path(extract_dir)
     marker = extract_dir / ".extracted_ok"
     if marker.exists():
@@ -45,7 +40,6 @@ def extract_archive(zip_path=CFG.ZIP_PATH, extract_dir=CFG.EXTRACT_DIR):
     return extract_dir
 
 
-# --------------------------------------------------------------------------- naming
 def detect_zone(text):
     t = text.lower().replace("-", "_")
     m = re.search(r"zone\s*_?\s*(\d+)", t)
@@ -102,7 +96,7 @@ def pair_files(images, masks, root):
     paired = {a for a, _, _ in pairs}
     left_i = [i for i in images if i not in paired]
     left_m = [m for m in masks if m not in used]
-    for im in left_i:                                     # fuzzy fallback (flagged)
+    for im in left_i:  # fuzzy fallback (flagged)
         ti = set(name_tokens(im.stem))
         scored = []
         for m in left_m:
@@ -120,7 +114,7 @@ def pair_files(images, masks, root):
 
 
 def discover_pairs(root):
-    """Return a DataFrame with one row per image/mask pair and a stable scene_id (Z1_000, ...)."""
+    # one row per image/mask pair; scene ids look like Z1_000, Z1_001, ...
     root = Path(root)
     tifs = sorted(p for p in root.rglob("*") if p.is_file() and p.suffix.lower() in (".tif", ".tiff"))
     assert tifs, "No GeoTIFFs found."
@@ -139,7 +133,6 @@ def discover_pairs(root):
     return df
 
 
-# --------------------------------------------------------------------------- checks
 def scan_pair(row):
     r = {}
     with rasterio.open(row.image_path) as si, rasterio.open(row.mask_path) as sm:
@@ -176,7 +169,7 @@ def scan_pairs(pairs_df):
 
 
 def resolve_mask_semantics(scan_df):
-    """Decide which mask value is water/flood, background and ignore."""
+    # find out which mask value is water, which is background and which (if any) to ignore
     counts = Counter()
     for d in scan_df.mask_values:
         counts.update(d)
@@ -216,7 +209,6 @@ def band_names(scan_df):
     return sel_idx, names
 
 
-# --------------------------------------------------------------------------- preprocessing
 def decide_unit(sample):
     if CFG.INPUT_UNIT != "auto":
         return CFG.INPUT_UNIT
@@ -249,7 +241,7 @@ def read_mask_aligned(mask_path, si):
 
 
 def mask_to_codes(m, sem):
-    """0 = background, 1 = water/flood, 2 = permanent water, 255 = ignore."""
+    # 0 background, 1 water, 2 permanent water, 255 ignore
     lab = np.full(m.shape, 255, np.uint8)
     for v in sem["bg"]:
         lab[m == v] = 0
@@ -278,7 +270,7 @@ def load_scene(row, sem, sel_idx):
             valid &= ((img >= lo) & (img <= hi)).all(0)
         if CFG.ADD_VV_VH_DIFF_CHANNEL and img.shape[0] == 2 and unit in ("dB", "linear"):
             img = np.concatenate([img, img[:1] - img[1:2]], 0)
-        for c in range(img.shape[0]):                   # fill invalid pixels with the band median
+        for c in range(img.shape[0]):  # invalid pixels get the band median (they are masked out later anyway)
             fill = np.median(img[c][valid]) if valid.any() else 0.0
             img[c] = np.where(valid, img[c], fill)
         m, note = read_mask_aligned(row.mask_path, si)
@@ -288,7 +280,7 @@ def load_scene(row, sem, sel_idx):
 
 
 def build_cache(scan_df, sem, sel_idx, cache_dir=CFG.CACHE_DIR, n_sample=20000, seed=CFG.SEED):
-    """Preprocess every scene to .npy and return (scene_df, eda_samples)."""
+    # also keeps a random sample of water and land pixels per zone for the plots in exp00
     cache_dir = Path(cache_dir)
     cache_dir.mkdir(parents=True, exist_ok=True)
     rng = np.random.default_rng(seed)
@@ -319,7 +311,6 @@ def build_cache(scan_df, sem, sel_idx, cache_dir=CFG.CACHE_DIR, n_sample=20000, 
 
 
 def load_scene_table(cache_dir=CFG.CACHE_DIR):
-    """Read the cached scene table and rebuild the bounds tuple used by the splits."""
     df = pd.read_csv(Path(cache_dir) / "scenes_preprocessed.csv")
     df["bounds_ll"] = [None if np.isnan(l) else (l, b, r, t)
                        for l, b, r, t in zip(df.bounds_l, df.bounds_b, df.bounds_r, df.bounds_t)]
@@ -327,11 +318,8 @@ def load_scene_table(cache_dir=CFG.CACHE_DIR):
 
 
 def prepare_dataset(force=False):
-    """One call used by every experiment notebook.
-
-    Extracts the archive and builds the .npy cache if it is missing, then returns
-    (scene_df, meta) where meta holds the mask semantics and band names.
-    """
+    # used at the top of every experiment notebook: builds the cache the first time,
+    # after that it just reads it
     cache_dir = Path(CFG.CACHE_DIR)
     meta_path = cache_dir / "meta.json"
     if meta_path.exists() and (cache_dir / "scenes_preprocessed.csv").exists() and not force:

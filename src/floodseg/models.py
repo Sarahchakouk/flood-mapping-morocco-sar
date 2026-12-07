@@ -1,4 +1,4 @@
-"""The three segmenters compared in the paper (Section III-D)."""
+# The three models we compare.
 import math
 
 import segmentation_models_pytorch as smp
@@ -9,7 +9,7 @@ import torch.nn.functional as F
 from .config import CFG
 
 
-# --------------------------------------------------------------------------- U-Net (7.8 M, random init)
+# U-Net, trained from scratch
 class DoubleConv(nn.Sequential):
     def __init__(self, i, o):
         super().__init__(nn.Conv2d(i, o, 3, padding=1, bias=False), nn.BatchNorm2d(o), nn.ReLU(inplace=True),
@@ -40,9 +40,9 @@ class UNet(nn.Module):
         return self.outc(x)
 
 
-# --------------------------------------------------------------------------- DeepLabV3+ (22.4 M, ImageNet ResNet-34)
+# DeepLabV3+ with an ImageNet ResNet-34 encoder
 def adapt_first_conv(w, c):
-    """Reuse RGB filters for c input channels (2 channels: R and G filters scaled by 3/2)."""
+    # the pretrained first conv expects RGB; for 2 channels we keep the R and G filters and scale by 3/2
     if c == 3:
         return w.clone()
     if c == 1:
@@ -72,13 +72,14 @@ class DeepLabWrapper(nn.Module):
         return [{"params": enc, "lr": lr * (CFG.ENCODER_LR_MULT if self.pretrained else 1.0)}, {"params": rest, "lr": lr}]
 
 
-# --------------------------------------------------------------------------- CLIP-ViT segmenter (88.4 M)
+# CLIP ViT-B/16 image encoder with our own decoder
 def cbr(i, o, k=3):
     return nn.Sequential(nn.Conv2d(i, o, k, padding=k // 2, bias=False), nn.BatchNorm2d(o), nn.ReLU(inplace=True))
 
 
 class CLIPViTSeg(nn.Module):
-    """CLIP ViT-B/16 vision tower + DPT-style fusion of blocks 4/8/12 + full-resolution CNN stem (Fig. 1)."""
+    # token maps from blocks 4, 8 and 12 are fused and upsampled (idea from DPT), and a small conv stem
+    # on the full-resolution input helps with thin water bodies (see Fig. 1 in the paper)
 
     def __init__(self, in_channels, n_classes=1):
         super().__init__()
@@ -98,13 +99,13 @@ class CLIPViTSeg(nn.Module):
                                                    projection_dim=512))
         ps, D = vit.config.patch_size, vit.config.hidden_size
         assert P % ps == 0, f"PATCH_SIZE must be a multiple of {ps}"
-        core = getattr(vit, "vision_model", vit)      # layout differs between transformers 4.x and 5.x
+        core = getattr(vit, "vision_model", vit)  # attribute layout differs between transformers 4.x and 5.x
         emb = core.embeddings
         new = nn.Conv2d(in_channels, D, ps, ps, bias=False)
         new.weight.data = adapt_first_conv(emb.patch_embedding.weight.data, in_channels)
         emb.patch_embedding = new
         vit.config.num_channels = in_channels
-        if P != vit.config.image_size:                  # interpolate position embeddings for other patch sizes
+        if P != vit.config.image_size:  # only needed if PATCH_SIZE is not 224
             old = emb.position_embedding.weight.data
             g0, g1 = int(math.sqrt(old.shape[0] - 1)), P // ps
             grid = F.interpolate(old[1:].reshape(1, g0, g0, D).permute(0, 3, 1, 2), size=(g1, g1),
@@ -142,7 +143,6 @@ class CLIPViTSeg(nn.Module):
         return [{"params": enc, "lr": lr * (CFG.ENCODER_LR_MULT if self.pretrained else 1.0)}, {"params": rest, "lr": lr}]
 
 
-# --------------------------------------------------------------------------- factory
 def build_model(name, in_channels):
     if name == "unet":
         return UNet(in_channels, 1, CFG.UNET_BASE)

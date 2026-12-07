@@ -1,4 +1,4 @@
-"""Plotting helpers (SAR rendering, overlays, error maps, model comparisons)."""
+# Plotting helpers.
 from pathlib import Path
 
 import matplotlib.pyplot as plt
@@ -58,7 +58,7 @@ def downsample(arr, max_side=800):
 
 
 def error_rgb(base, gt, pred, valid):
-    """Green = correct water, red = false alarm, blue = missed water, black = outside the evaluated band."""
+    # green correct water, red false alarm, blue missed water, black = not evaluated
     out = base * 0.55 + 0.1
     for k, m in (("TP", pred & gt), ("FP", pred & ~gt), ("FN", ~pred & gt)):
         out[m & valid] = ERR_COLORS[k]
@@ -88,7 +88,7 @@ def pick_vis_indices(ds, per_zone):
 
 
 def plot_side_by_side(ds, idxs, probs, thr, title=""):
-    """Fig. 2: one row per patch, columns = SAR, GT overlay, then the error map of each model."""
+    # one row per patch: radar, reference, then the errors of each model (Fig. 2 in the paper)
     models = list(probs)
     ncol = 2 + len(models)
     fig, axes = plt.subplots(len(idxs), ncol, figsize=(3.3 * ncol, 3.1 * len(idxs)), squeeze=False)

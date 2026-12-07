@@ -1,17 +1,13 @@
-"""floodseg: water segmentation in Sentinel-1 SAR images of Morocco (U-Net, DeepLabV3+, CLIP-ViT).
-
-Modules
--------
-config    shared hyperparameters and paths (CFG), device, seeding
-data      archive extraction, image/mask pairing, preprocessing and .npy cache
-splits    leakage-aware splits for Experiment A (bands) and B (leave-one-zone-out)
-dataset   normalisation, augmentation, patch dataset, data loaders
-models    U-Net, DeepLabV3+ and the CLIP-ViT segmenter
-metrics   IoU / Dice / precision / recall
-train     loss, training loop with checkpoint resume, run_setting()
-evaluate  inference, result tables, thresholding baselines, bootstrap, error analysis
-viz       plotting helpers
-"""
+# Code from our project notebook, split into modules so each experiment notebook can import it.
+#   config    settings, paths, seed, device
+#   data      unzip, pair images with masks, preprocess, cache as .npy
+#   splits    train/val/test splits for experiments A and B
+#   dataset   normalisation, augmentation, patches, data loaders
+#   models    U-Net, DeepLabV3+, CLIP-ViT segmenter
+#   metrics   IoU, Dice, precision, recall
+#   train     loss and training loop
+#   evaluate  prediction, tables, threshold baselines, bootstrap, error types
+#   viz       plots
 from .config import CFG, DEVICE, MODEL_COLORS, MODEL_LABELS, USE_AMP, exp_results_dir, set_seed, setup_device
 
 __all__ = ["CFG", "DEVICE", "USE_AMP", "MODEL_LABELS", "MODEL_COLORS", "set_seed", "setup_device", "exp_results_dir"]

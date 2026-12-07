@@ -1,4 +1,4 @@
-"""Inference helpers, result tables, thresholding baselines, bootstrap and error analysis."""
+# Prediction, result tables, the VV threshold baselines, bootstrap and error types.
 import cv2
 import numpy as np
 import pandas as pd
@@ -9,7 +9,6 @@ from rasterio.warp import Resampling, reproject
 from .config import CFG, DEVICE, MODEL_LABELS, USE_AMP
 
 
-# --------------------------------------------------------------------------- inference
 @torch.no_grad()
 def predict_probs(model, ds, idxs):
     x = torch.stack([ds[i]["image"] for i in idxs]).to(DEVICE)
@@ -20,7 +19,7 @@ def predict_probs(model, ds, idxs):
 
 @torch.no_grad()
 def predict_mask(model, img, valid, norm, thr, batch=16):
-    """Tile a full scene into non-overlapping 224 px patches and return a boolean water mask."""
+    # tile the whole scene into PATCH_SIZE tiles, predict, stitch back
     P = CFG.PATCH_SIZE
     C, H, W = img.shape
     x = np.clip(img, norm["lo"][:, None, None], norm["hi"][:, None, None])
@@ -41,9 +40,8 @@ def predict_mask(model, img, valid, norm, thr, batch=16):
     return out[:H, :W] & valid
 
 
-# --------------------------------------------------------------------------- export
 def export_run(run, out_dir, prefix=""):
-    """Write each model's result JSON, per-scene metrics and training history into results/<exp>/logs/."""
+    # result json, per-image metrics and training history of each model, into results/<exp>/logs/
     import json
     from pathlib import Path
     out_dir = Path(out_dir) / "logs"
@@ -56,9 +54,8 @@ def export_run(run, out_dir, prefix=""):
         pd.DataFrame(r["history"]).to_csv(out_dir / f"{prefix}{m}_training_history.csv", index=False)
 
 
-# --------------------------------------------------------------------------- tables
 def summarize(results):
-    """Test metrics per model (pooled pixels + per-image IoU mean/std): Table IV."""
+    # pooled over all test pixels, plus the mean/std of the IoU per image
     rows = []
     for m, r in results.items():
         t = r["test"]
@@ -71,13 +68,12 @@ def summarize(results):
 
 
 def per_zone_table(results, metrics=("iou", "dice", "precision", "recall")):
-    """Per-zone test metrics: Table V."""
     return pd.DataFrame({(MODEL_LABELS[m], k): {z: v[k] for z, v in r["per_zone"].items()}
                          for m, r in results.items() for k in metrics})
 
 
 def cost_table(runs):
-    """Parameters, training time, inference time and peak memory averaged over runs: Table VII."""
+    # averaged over all the runs we pass in
     recs = []
     for tag, d in runs.items():
         for m, r in d["results"].items():
@@ -91,8 +87,8 @@ def cost_table(runs):
     return out, df
 
 
-# --------------------------------------------------------------------------- thresholding baselines (Table IX)
 def otsu_threshold(x, bins=256):
+    # Otsu on a 256-bin histogram of VV (dB)
     h, e = np.histogram(x, bins=bins)
     c = (e[:-1] + e[1:]) / 2
     w0 = np.cumsum(h)
@@ -103,7 +99,7 @@ def otsu_threshold(x, bins=256):
 
 
 def fit_vv_thresholds(records, per_scene=10000, seed=0):
-    """Otsu threshold and IoU-maximising threshold on VV, fitted on training pixels only."""
+    # both thresholds use training pixels only; the second one is the threshold with the best training IoU
     rng = np.random.default_rng(seed)
     vv, gt = [], []
     for rec in records:
@@ -133,7 +129,7 @@ ERROR_CATS = ["FN thin water (<5 px)", "FN wide water", "FP near water (<=5 px)"
 
 
 def error_cats(gt, pred, valid, thin_px=5, near_px=5):
-    """Split errors into missed thin water, missed wide water, false alarms near / far from water."""
+    # split errors by water width (thin vs wide) and distance to reference water (near vs far)
     g, p = gt & valid, pred & valid
     wide = cv2.morphologyEx(g.astype(np.uint8), cv2.MORPH_OPEN,
                             cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (thin_px,) * 2)).astype(bool)
@@ -147,7 +143,7 @@ def iou_of(c):
 
 
 def bootstrap_scenes(counts, scene_of, n_boot=2000, seed=0):
-    """Percentile bootstrap over test scenes. counts: {method: (n_patches, 3) [TP, FP, FN]}."""
+    # resample whole test scenes (not pixels), since pixels in the same scene are not independent
     scenes = sorted(set(scene_of))
     sidx = [np.flatnonzero(scene_of == s) for s in scenes]
     sc = {k: np.stack([c[ix].sum(0) for ix in sidx]) for k, c in counts.items()}
@@ -171,9 +167,9 @@ def paired_differences(boot, pairs):
     return pd.DataFrame(rows)
 
 
-# --------------------------------------------------------------------------- permanent water (Experiment 4)
 def jrc_permanent_mask(jrc_path, bounds_ll, H, W, occ_threshold=15, dilate_px=3):
-    """Reproject JRC Global Surface Water occurrence onto the scene grid; >= threshold, dilated = permanent."""
+    # JRC occurrence (30 m) is resampled to the scene grid; pixels above the threshold count as
+    # permanent water, and the dilation covers small misalignments between the two layers
     l, b, r, t = bounds_ll
     dst_transform = rasterio.transform.from_bounds(l, b, r, t, W, H)
     with rasterio.open(jrc_path) as sj:
