@@ -24,14 +24,14 @@ The tuned VV threshold baseline reaches 0.716 IoU. Paper: [documentation/paper/F
 
 Prefixes follow the order of the experiments in the paper (Section IV). `exp00` prepares the data used by all of them.
 
-| ID | Experiment (paper section, tables/figures) | Data | Prompts | Notebook | Results |
-|---|---|---|---|---|---|
-| exp00 | Data preparation and exploration (III-A/B, Table II) | `data/raw` → `data/processed` | none (no LLM) | [exp00_data_preparation.ipynb](notebooks/exp00_data_preparation.ipynb) | [results/exp00_data_preparation/](results/exp00_data_preparation/) |
-| exp01 | Experiment A: held-in test split (IV-A, Tables IV–V, Fig. 2) | all 5 zones, 70/15/15 horizontal bands | none (no LLM) | [exp01_heldin_split.ipynb](notebooks/exp01_heldin_split.ipynb) | [results/exp01_heldin_split/](results/exp01_heldin_split/) |
-| exp02 | Experiment B: leave-one-zone-out (IV-B, Table VI) | train on 4 zones, test on Z1 or Z2 | none (no LLM) | [exp02_leave_one_zone_out.ipynb](notebooks/exp02_leave_one_zone_out.ipynb) | [results/exp02_leave_one_zone_out/](results/exp02_leave_one_zone_out/) |
-| exp03 | Computational cost (IV-C, Table VII) | runs of exp01 + exp02 | none (no LLM) | [exp03_computational_cost.ipynb](notebooks/exp03_computational_cost.ipynb) | [results/exp03_computational_cost/](results/exp03_computational_cost/) |
-| exp04 | Floodwater vs. permanent water case study (III-F, IV-D, Table VIII) | scene `Z1_000` + JRC occurrence layer (`auxiliary/`) | none (no LLM) | [exp04_flood_vs_permanent_water.ipynb](notebooks/exp04_flood_vs_permanent_water.ipynb) | [results/exp04_flood_vs_permanent_water/](results/exp04_flood_vs_permanent_water/) |
-| exp05 | Thresholding baselines, bootstrap CIs, error analysis (IV-E, Table IX) | Exp. A train (fit) / test (score) | none (no LLM) | [exp05_threshold_baselines.ipynb](notebooks/exp05_threshold_baselines.ipynb) | [results/exp05_threshold_baselines/](results/exp05_threshold_baselines/) |
+| ID | Experiment (paper section, tables/figures) | Data | Notebook | Results |
+|---|---|---|---|---|
+| exp00 | Data preparation and exploration (III-A/B, Table II) | `data/raw` → `data/processed` | [exp00_data_preparation.ipynb](notebooks/exp00_data_preparation.ipynb) | [results/exp00_data_preparation/](results/exp00_data_preparation/) |
+| exp01 | Experiment A: held-in test split (IV-A, Tables IV–V, Fig. 2) | all 5 zones, 70/15/15 horizontal bands | [exp01_heldin_split.ipynb](notebooks/exp01_heldin_split.ipynb) | [results/exp01_heldin_split/](results/exp01_heldin_split/) |
+| exp02 | Experiment B: leave-one-zone-out (IV-B, Table VI) | train on 4 zones, test on Z1 or Z2 | [exp02_leave_one_zone_out.ipynb](notebooks/exp02_leave_one_zone_out.ipynb) | [results/exp02_leave_one_zone_out/](results/exp02_leave_one_zone_out/) |
+| exp03 | Computational cost (IV-C, Table VII) | runs of exp01 + exp02 | [exp03_computational_cost.ipynb](notebooks/exp03_computational_cost.ipynb) | [results/exp03_computational_cost/](results/exp03_computational_cost/) |
+| exp04 | Floodwater vs. permanent water case study (III-F, IV-D, Table VIII) | scene `Z1_000` + JRC occurrence layer (`auxiliary/`) | [exp04_flood_vs_permanent_water.ipynb](notebooks/exp04_flood_vs_permanent_water.ipynb) | [results/exp04_flood_vs_permanent_water/](results/exp04_flood_vs_permanent_water/) |
+| exp05 | Thresholding baselines, bootstrap CIs, error analysis (IV-E, Table IX) | Exp. A train (fit) / test (score) | [exp05_threshold_baselines.ipynb](notebooks/exp05_threshold_baselines.ipynb) | [results/exp05_threshold_baselines/](results/exp05_threshold_baselines/) |
 
 Every results folder has the same three subfolders: `tables/` (paper tables and summaries), `logs/`
 (splits, per-model results, per-image metrics, training histories) and `figures/`.
@@ -66,8 +66,6 @@ flood-mapping-morocco-sar/
 │   ├── raw/                   # downloaded archive (git-ignored)
 │   ├── processed/             # .npy cache from exp00 (git-ignored)
 │   └── scripts/download_data.py
-├── prompts/
-│   └── README.md              # no LLM prompts are used (explained there)
 ├── notebooks/
 │   ├── exp00_data_preparation.ipynb
 │   ├── exp01_heldin_split.ipynb
