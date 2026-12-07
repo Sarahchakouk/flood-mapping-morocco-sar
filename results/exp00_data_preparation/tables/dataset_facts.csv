@@ -1,0 +1,12 @@
+fact,value
+image_mask_pairs,1503
+patches_256px,1497
+full_scenes,6
+total_pixels_million,173.1
+nan_pixels,157816
+water_share_of_valid_pixels_pct,11.85
+imbalance_background_to_water,7.4
+pairs_without_water,287
+crs,EPSG:4326
+pixel_size_deg,9e-05
+bands,"VV, VH (dB)"

@@ -1,0 +1,6 @@
+method,pooled_IoU,ci95_low,ci95_high,scene_mean_IoU,note
+U-Net,0.8636,0.8297,0.8947,0.3319,
+DeepLabV3+,0.8371,0.8081,0.8636,0.3663,
+CLIP-ViT-B/16 seg.,0.7388,0.6562,0.8060,0.3689,re-evaluation does not match Table IV (0.8735); excluded in the paper
+Otsu on VV (-14.47 dB),0.6125,0.5051,0.7475,0.3442,
+Tuned VV threshold (-15.42 dB),0.7155,0.6338,0.8004,0.3349,

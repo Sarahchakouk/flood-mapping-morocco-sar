@@ -1,0 +1,6 @@
+zone,pairs,water_pct,AUC_VV,VV_water_dB,VV_land_dB
+Zone 1 - Ksar El Kebir,103,6.344,0.994,-16.602,-8.699
+Zone 2 - Al Wahda,294,16.593,1.000,-21.663,-11.623
+Zone 3 - SMBA,177,7.633,1.000,-22.146,-11.698
+Zone 4 - Gharb,888,13.037,0.994,-17.592,-9.546
+Zone 5 - Bin El Ouidane,41,24.991,0.995,-20.334,-9.577

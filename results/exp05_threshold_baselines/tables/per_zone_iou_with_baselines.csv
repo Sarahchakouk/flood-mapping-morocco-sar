@@ -1,0 +1,6 @@
+zone,patches,U-Net,DeepLabV3+,CLIP-ViT-B/16 seg.,Otsu on VV,Tuned VV threshold
+Zone 1 - Ksar El Kebir,228,0.644,0.848,0.881,0.794,0.709
+Zone 2 - Al Wahda,648,0.915,0.747,0.543,0.494,0.687
+Zone 3 - SMBA,406,0.926,0.855,0.840,0.320,0.513
+Zone 4 - Gharb,1894,0.840,0.880,0.847,0.814,0.777
+Zone 5 - Bin El Ouidane,88,0.875,0.862,0.814,0.760,0.868

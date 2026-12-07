@@ -1,0 +1,11 @@
+zone,band,auc_darker_is_water,mean_water_dB,mean_land_dB
+Zone 1 - Ksar El Kebir,VV,0.994,-16.602,-8.699
+Zone 1 - Ksar El Kebir,VH,0.989,-25.733,-15.604
+Zone 2 - Al Wahda,VV,1.000,-21.663,-11.623
+Zone 2 - Al Wahda,VH,0.997,-32.326,-19.355
+Zone 3 - SMBA,VV,1.000,-22.146,-11.698
+Zone 3 - SMBA,VH,0.999,-30.910,-17.790
+Zone 4 - Gharb,VV,0.994,-17.592,-9.546
+Zone 4 - Gharb,VH,0.987,-28.687,-16.838
+Zone 5 - Bin El Ouidane,VV,0.995,-20.334,-9.577
+Zone 5 - Bin El Ouidane,VH,0.978,-30.881,-17.625

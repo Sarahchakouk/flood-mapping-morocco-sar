@@ -1,0 +1,16 @@
+zone,model,IoU,Dice,Precision,Recall
+Zone 1 - Ksar El Kebir,U-Net,0.6438,0.7833,0.9974,0.6449
+Zone 1 - Ksar El Kebir,DeepLabV3+,0.8480,0.9178,0.9698,0.8711
+Zone 1 - Ksar El Kebir,CLIP-ViT-B/16 seg.,0.8835,0.9381,0.9823,0.8978
+Zone 2 - Al Wahda,U-Net,0.9151,0.9557,0.9291,0.9838
+Zone 2 - Al Wahda,DeepLabV3+,0.7469,0.8551,0.7521,0.9907
+Zone 2 - Al Wahda,CLIP-ViT-B/16 seg.,0.8284,0.9061,0.8359,0.9892
+Zone 3 - SMBA,U-Net,0.9265,0.9618,0.9820,0.9425
+Zone 3 - SMBA,DeepLabV3+,0.8552,0.9219,0.8849,0.9622
+Zone 3 - SMBA,CLIP-ViT-B/16 seg.,0.8944,0.9442,0.9248,0.9645
+Zone 4 - Gharb,U-Net,0.8397,0.9128,0.9865,0.8494
+Zone 4 - Gharb,DeepLabV3+,0.8799,0.9361,0.9126,0.9610
+Zone 4 - Gharb,CLIP-ViT-B/16 seg.,0.8924,0.9431,0.9266,0.9603
+Zone 5 - Bin El Ouidane,U-Net,0.8754,0.9335,0.9792,0.8919
+Zone 5 - Bin El Ouidane,DeepLabV3+,0.8622,0.9260,0.8819,0.9748
+Zone 5 - Bin El Ouidane,CLIP-ViT-B/16 seg.,0.8697,0.9303,0.9226,0.9382

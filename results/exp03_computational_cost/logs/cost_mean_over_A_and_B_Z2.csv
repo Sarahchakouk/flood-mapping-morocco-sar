@@ -1,0 +1,4 @@
+model,params_M,pretrained,A_IoU,A_Dice,A_Precision,A_Recall,B_Z2_IoU,B_Z2_Dice,train_min_mean_per_run,infer_ms_per_patch,peak_gpu_MB
+U-Net,7.7628,False,0.8636,0.9268,0.9691,0.8881,0.8556,0.9222,12.6143,2.2664,1737.67
+DeepLabV3+,22.4343,True,0.8371,0.9113,0.8619,0.9667,0.8482,0.9179,10.5962,1.3014,1000.51
+CLIP-ViT-B/16 seg.,88.3894,True,0.8735,0.9325,0.9022,0.9649,0.8512,0.9196,21.0822,3.8932,3699.33

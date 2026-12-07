@@ -1,0 +1,3 @@
+baseline,threshold_dB,fitted_on
+Otsu on VV,-14.47,Experiment A training pixels
+Tuned VV threshold (max train IoU),-15.42,Experiment A training pixels

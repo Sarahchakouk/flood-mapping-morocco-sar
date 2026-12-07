@@ -1,0 +1,7 @@
+A,B,IoU_A_minus_B,ci95_low,ci95_high,P_A_gt_B,difference_clear
+U-Net,DeepLabV3+,0.0269,0.0109,0.0426,1.000,yes
+U-Net,CLIP-ViT-B/16 seg.,0.1212,0.0753,0.1868,1.000,yes
+DeepLabV3+,CLIP-ViT-B/16 seg.,0.0942,0.0528,0.1649,1.000,yes
+U-Net,Tuned VV threshold,0.1438,0.0874,0.2124,1.000,yes
+DeepLabV3+,Tuned VV threshold,0.1169,0.0556,0.1870,1.000,yes
+CLIP-ViT-B/16 seg.,Tuned VV threshold,0.0227,-0.0209,0.0887,0.749,no (CI includes 0)

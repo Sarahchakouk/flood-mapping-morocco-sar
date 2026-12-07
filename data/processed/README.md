@@ -1,0 +1,1 @@
+The `.npy` cache produced by `notebooks/exp00_data_preparation.ipynb` goes here when `SAR_CACHE=data/processed` (on Colab the default is `/content/sar_cache`). Contents are git-ignored; the file format is described in `../README.md`.

@@ -1,0 +1,4 @@
+model,all_water_IoU,permanent_water_IoU,flood_only_IoU,flood_precision,flood_recall
+CLIP-ViT-B/16 seg.,0.8602,0.9871,0.7747,0.9955,0.7774
+U-Net,0.8430,0.9889,0.7449,0.9920,0.7494
+DeepLabV3+,0.7789,0.9684,0.6591,0.8949,0.7144

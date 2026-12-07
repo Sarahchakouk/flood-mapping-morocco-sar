@@ -1,0 +1,4 @@
+model,params_M,train_min,infer_ms_per_patch,peak_gpu_GB
+U-Net,7.8,12.7,2.3,1.8
+DeepLabV3+,22.4,9.4,1.3,1.0
+CLIP-ViT-B/16 seg.,88.4,20.5,3.9,3.7

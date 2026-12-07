@@ -1,0 +1,7 @@
+held_out_zone,model,IoU,Dice,Precision,Recall,Pixel_acc,IoU_same_zone_in_A,generalisation_gap_A_minus_B,train_min,batch_size
+Zone 1 - Ksar El Kebir,U-Net,0.8474,,,,,0.6438,-0.2036,12.7,16
+Zone 1 - Ksar El Kebir,DeepLabV3+,0.8196,,,,,0.8480,0.0284,6.9,16
+Zone 1 - Ksar El Kebir,CLIP-ViT-B/16 seg.,0.8596,0.9245,0.9974,0.8615,0.9920,0.8835,0.0239,30.6,8
+Zone 2 - Al Wahda,U-Net,0.8556,0.9222,0.8558,0.9997,0.9758,0.9151,0.0595,,16
+Zone 2 - Al Wahda,DeepLabV3+,0.8482,0.9179,0.8498,0.9978,0.9744,0.7469,-0.1013,,16
+Zone 2 - Al Wahda,CLIP-ViT-B/16 seg.,0.8512,0.9196,0.8518,0.9992,0.9750,0.8284,-0.0228,,16

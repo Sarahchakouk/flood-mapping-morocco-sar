@@ -1,0 +1,7 @@
+held_out_zone,split,images,zones,pixels_million
+Zone 1 - Ksar El Kebir,train,1400,"Z2, Z3, Z4, Z5",50.936
+Zone 1 - Ksar El Kebir,val,1400,"Z2, Z3, Z4, Z5",32.446
+Zone 1 - Ksar El Kebir,test,103,Z1,12.393
+Zone 2 - Al Wahda,train,1209,"Z1, Z3, Z4, Z5",43.777
+Zone 2 - Al Wahda,val,1209,"Z1, Z3, Z4, Z5",27.881
+Zone 2 - Al Wahda,test,294,Z2,35.013

@@ -1,0 +1,10 @@
+model,metric,IoU,Dice,Precision,Recall
+CLIP-ViT-B/16 seg.,all water,0.8602,0.9249,0.9973,0.8622
+CLIP-ViT-B/16 seg.,permanent water,0.9871,0.9935,0.9995,0.9876
+CLIP-ViT-B/16 seg.,flood only,0.7747,0.8730,0.9955,0.7774
+DeepLabV3+,all water,0.7789,0.8757,0.9369,0.8220
+DeepLabV3+,permanent water,0.9684,0.9840,0.9868,0.9811
+DeepLabV3+,flood only,0.6591,0.7945,0.8949,0.7144
+U-Net,all water,0.8430,0.9148,0.9951,0.8465
+U-Net,permanent water,0.9889,0.9944,0.9986,0.9902
+U-Net,flood only,0.7449,0.8538,0.9920,0.7494

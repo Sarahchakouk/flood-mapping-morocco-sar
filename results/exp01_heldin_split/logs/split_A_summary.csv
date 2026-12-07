@@ -1,0 +1,4 @@
+split,images,pixels_million,patches_224px
+train,1503,47.448,1820
+val,1503,6.299,3162
+test,1503,26.220,3264

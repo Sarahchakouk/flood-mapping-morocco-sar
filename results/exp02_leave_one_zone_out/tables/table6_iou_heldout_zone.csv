@@ -1,0 +1,4 @@
+model,Z1_held_out,Z2_held_out,Mean
+U-Net,0.8474,0.8556,0.8515
+DeepLabV3+,0.8196,0.8482,0.8339
+CLIP-ViT-B/16 seg.,0.8596,0.8512,0.8554

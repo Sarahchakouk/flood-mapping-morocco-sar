@@ -1,0 +1,8 @@
+fact,value
+scene,Z1_000 (2228 x 2562 px)
+reference_water_pct,4.9
+permanent_water_mask_pct,2.1
+flood_only_pct,2.9
+jrc_occurrence_threshold_pct,15
+dilation_px,3
+checkpoints,B_Z1 (Z1 never seen in training)

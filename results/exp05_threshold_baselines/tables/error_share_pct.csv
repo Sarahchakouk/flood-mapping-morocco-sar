@@ -1,0 +1,6 @@
+method,FN_thin_water_lt5px,FN_wide_water,FP_near_water_le5px,FP_far_from_water
+U-Net,18.8,61.0,6.7,13.6
+DeepLabV3+,8.2,9.5,39.9,42.4
+CLIP-ViT-B/16 seg.,2.2,2.6,33.7,61.4
+Otsu on VV,1.6,9.2,8.0,81.1
+Tuned VV threshold,5.0,29.9,7.3,57.8
