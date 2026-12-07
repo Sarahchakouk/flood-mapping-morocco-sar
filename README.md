@@ -16,7 +16,8 @@ segmenter (88.4 M).
 | Flood-only IoU, Ksar El Kebir scene | 0.745 | 0.659 | **0.775** |
 | Inference (ms / patch, T4) | 2.3 | **1.3** | 3.9 |
 
-The tuned VV threshold baseline reaches 0.716 IoU. Paper: [documentation/paper/FinalProjectCNN.pdf](documentation/paper/FinalProjectCNN.pdf).
+The tuned VV threshold baseline reaches 0.716 IoU. Paper: [documentation/paper/FinalProjectCNN.pdf](documentation/paper/FinalProjectCNN.pdf) ·
+Slides: [documentation/presentation/FinalPresentation_Aya_Sarah.pdf](documentation/presentation/FinalPresentation_Aya_Sarah.pdf).
 
 ---
 
@@ -91,7 +92,7 @@ flood-mapping-morocco-sar/
 │       └── figures/   # png figures
 └── documentation/
     ├── paper/         # FinalProjectCNN.docx (source), FinalProjectCNN.pdf (compiled), figures/
-    └── presentation/  # slides
+    └── presentation/  # FinalPresentation_Aya_Sarah.pptx (source), .pdf (export)
 ```
 
 ## How to reproduce
